@@ -1,0 +1,19 @@
+# Secrets
+.env
+*.key
+*.pem
+*.p12
+wazuh-install-files.tar
+wazuh-passwords.txt
+# Big or binary files stay on the HDD
+*.iso
+*.ova
+*.vmdk
+*.vdi
+*.evtx
+datasets/
+eval/results/raw/
+# Python / editor
+__pycache__/
+.venv/
+.vscode/
