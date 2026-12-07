@@ -52,9 +52,9 @@ Last updated: 2026-11-22
 ## Windows evaluation edition
 - ISO file: 26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
 - ISO SHA-256: [TBD]
-- Install date: [TBD]
-- Expiry date (slmgr /xpr): [TBD]
-- Rearm count (slmgr /dlv): [TBD]
+- Install date: 2026-12-04
+- Expiry date (slmgr /xpr): 2027-03-05
+- Rearm count (slmgr /dlv): 2
 - Rebuild plan: reinstall from the ISO and re-run the setup scripts; keep the ISO and its checksum on the external HDD
 
 ## Snapshots
@@ -88,3 +88,11 @@ Last updated: 2026-11-22
 - Git Bash fails with a fork error on the host; plain git works in PowerShell
 - The Windows 11 evaluation ISO download was first blocked by a Microsoft "high demand" page; downloaded later
 - Advisor not yet confirmed
+## Update 2026-12-07: Windows endpoint and collection
+- win-ep01: Windows 11 Enterprise Evaluation 26H2, build 26300.9974 (ISO base 26300.9457), installed 2026-12-04, expires 2027-03-05, remaining rearm count 2; TPM present and ready, Secure Boot on; preview update KB5132057 deliberately skipped; adapters: Ethernet0 host-only 192.168.56.21, Ethernet1 NAT
+- Sysmon v15.22 with SwiftOnSecurity config (SHA-256 in agent-config/sysmon/README.md)
+- Wazuh agent 002 (4.14.10), group windows; windows group agent.conf: SCA disabled, Sysmon and PowerShell/Operational channels collected
+- Audit settings: Security 4688 with command line, PowerShell Script Block Logging (see agent-config/windows/README.md)
+- Alert volume 2026-12-07: / on wazuh01 25 GB used and 32 GB free, 2.1 Gi RAM available, swap unused; rule 67027 about 20-100 per hour on win-ep01
+- Snapshots: win-ep01 00-clean-os (Windows only, before Sysmon) and 02-agent-enrolled; wazuh01 00-clean-os, 02-wazuh-installed, 03-windows-agent-enrolled (configuration B: default rules only)
+- Known issue: default rule 92213 (level 15) fires on benign Edge and PowerShell activity
