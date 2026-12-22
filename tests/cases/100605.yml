@@ -1,0 +1,31 @@
+rule_id: 100605
+name: Internal network service scan
+technique: T1046
+tactic: Discovery
+platform: linux
+split: dev
+log_source: auditd execve (/var/log/audit/audit.log)
+attack_script: attacks/linux/T1046-port-scan.sh
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: nmap scan
+    expect_match: true
+    expect_rule_id: 100605
+    expect_level: 8
+    event_fields:
+      audit.key: 'execve_cmd'
+    raw_execve: 'type=EXECVE msg=audit(1:30): argc=3 a0="nmap" a1="-sT" a2="192.168.56.0/24"'
+  - name: netcat port scan -zv
+    expect_match: true
+    expect_rule_id: 100605
+    expect_level: 8
+    event_fields:
+      audit.key: 'execve_cmd'
+    raw_execve: 'type=EXECVE msg=audit(1:31): argc=4 a0="nc" a1="-zv" a2="192.168.56.21" a3="1-1024"'
+  - name: benign ping
+    expect_match: false
+    event_fields:
+      audit.key: 'execve_cmd'
+    raw_execve: 'type=EXECVE msg=audit(1:32): argc=4 a0="ping" a1="-c" a2="1" a3="192.168.56.10"'

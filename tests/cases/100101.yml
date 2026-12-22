@@ -1,0 +1,46 @@
+rule_id: 100101
+name: SSH brute force (repeated failed logins)
+technique: T1110.001
+tactic: Credential Access
+platform: linux
+log_source: journald (sshd)
+attack_script: attacks/linux/T1110.001-ssh-bruteforce.sh
+rule_file: rules/credential_access.xml
+status: drafted  # pending wazuh-logtest on wazuh01
+
+notes: >
+  Fires when >= 5 failed SSH login attempts (rules 5710, 5716, or 5760)
+  occur from the same source IP within 60 seconds. Tighter than Wazuh's
+  default brute-force threshold (8 in 120s).
+
+test_cases:
+  - name: 5 failed ssh attempts same IP within 60s
+    expect_match: true
+    expect_rule_id: 100101
+    expect_level: 10
+    event_count: 5
+    timeframe_seconds: 20
+    sample_log: "sshd[1234]: Failed password for invalid user nosuchuser from 192.168.56.99 port 54321 ssh2"
+
+  - name: 5 failed ssh attempts valid user same IP within 60s
+    expect_match: true
+    expect_rule_id: 100101
+    expect_level: 10
+    event_count: 5
+    timeframe_seconds: 20
+    sample_log: "sshd[1235]: Failed password for lin-ep01 from 192.168.56.99 port 54322 ssh2"
+
+  - name: single mistyped password (benign)
+    expect_match: false
+    event_count: 1
+    sample_log: "sshd[1236]: Failed password for lin-ep01 from 192.168.56.1 port 50001 ssh2"
+
+  - name: 3 failed attempts below threshold (benign)
+    expect_match: false
+    event_count: 3
+    timeframe_seconds: 20
+    sample_log: "sshd[1237]: Failed password for lin-ep01 from 192.168.56.1 port 50002 ssh2"
+
+verification_commands:
+  - "sudo /var/ossec/bin/wazuh-analysisd -t"
+  - "sudo /var/ossec/bin/wazuh-logtest   # paste sample sshd line 5 times in one session"

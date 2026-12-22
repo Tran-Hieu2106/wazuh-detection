@@ -1,0 +1,22 @@
+rule_id: 100305
+name: Cron job created or modified
+technique: T1053.003
+tactic: Persistence
+platform: linux
+split: dev
+log_source: auditd (/var/log/audit/audit.log, key=cron_mod)
+attack_script: attacks/linux/T1053.003-cron-persistence.sh
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: cron_mod audit key
+    expect_match: true
+    expect_rule_id: 100305
+    expect_level: 8
+    event_fields:
+      audit.key: 'cron_mod'
+  - name: unrelated execve_cmd key (benign)
+    expect_match: false
+    event_fields:
+      audit.key: 'execve_cmd'

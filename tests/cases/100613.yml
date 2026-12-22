@@ -1,0 +1,25 @@
+rule_id: 100613
+name: SSH lateral movement
+technique: T1021.004
+tactic: Lateral Movement
+platform: linux
+split: dev
+log_source: journald (sshd, default rule 5715)
+attack_script: attacks/linux/T1021.004-ssh-lateral.sh
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: SSH accepted password
+    expect_match: true
+    expect_rule_id: 100613
+    expect_level: 6
+    sample_log: 'sshd[2001]: Accepted password for lin-ep01 from 192.168.56.21 port 51234 ssh2'
+  - name: SSH accepted publickey
+    expect_match: true
+    expect_rule_id: 100613
+    expect_level: 6
+    sample_log: 'sshd[2002]: Accepted publickey for lin-ep01 from 192.168.56.99 port 51235 ssh2'
+  - name: SSH failed password (benign for 100613)
+    expect_match: false
+    sample_log: 'sshd[2003]: Failed password for lin-ep01 from 192.168.56.99 port 51236 ssh2'

@@ -1,0 +1,35 @@
+rule_id: 100612
+name: SMB / admin share access (logon type 3)
+technique: T1021.002
+tactic: Lateral Movement
+platform: windows
+split: holdout
+log_source: Microsoft-Windows-Security-Auditing (EID 4624)
+attack_script: attacks/windows/T1021.002-smb-admin-share.ps1
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: remote user logon type 3
+    expect_match: true
+    expect_rule_id: 100612
+    expect_level: 7
+    event_fields:
+      win.system.eventID: '4624'
+      win.eventdata.logonType: '3'
+      win.eventdata.targetUserName: 'Administrator'
+      win.eventdata.ipAddress: '192.168.56.31'
+  - name: machine account excluded (benign)
+    expect_match: false
+    event_fields:
+      win.system.eventID: '4624'
+      win.eventdata.logonType: '3'
+      win.eventdata.targetUserName: 'WIN-EP01$'
+      win.eventdata.ipAddress: '192.168.56.21'
+  - name: loopback excluded (benign)
+    expect_match: false
+    event_fields:
+      win.system.eventID: '4624'
+      win.eventdata.logonType: '3'
+      win.eventdata.targetUserName: 'Administrator'
+      win.eventdata.ipAddress: '127.0.0.1'

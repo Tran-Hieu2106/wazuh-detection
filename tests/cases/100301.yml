@@ -1,0 +1,31 @@
+rule_id: 100301
+name: Scheduled task created
+technique: T1053.005
+tactic: Persistence
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1053.005-schtasks-create.ps1
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: schtasks /create
+    expect_match: true
+    expect_rule_id: 100301
+    expect_level: 8
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\schtasks.exe'
+      win.eventdata.commandLine: 'schtasks.exe /create /tn "LabTestTask" /tr "cmd.exe /c whoami" /sc once /st 23:59'
+  - name: PowerShell Register-ScheduledTask
+    expect_match: true
+    expect_rule_id: 100301
+    expect_level: 8
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Register-ScheduledTask -TaskName LabTask -Action $a"'
+  - name: schtasks /query (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\schtasks.exe'
+      win.eventdata.commandLine: 'schtasks.exe /query /fo LIST'

@@ -1,0 +1,47 @@
+rule_id: 100204
+name: WMI process creation
+technique: T1047
+tactic: Execution
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1047-wmi-process-create.ps1
+rule_file: rules/execution.xml
+status: drafted  # pending wazuh-logtest on wazuh01
+
+notes: >
+  Detects child processes spawned by WmiPrvSE.exe, covering wmic process call create,
+  Invoke-WmiMethod, Invoke-CimMethod, and remote WMI execution.
+
+test_cases:
+  - name: WmiPrvSE spawns cmd.exe
+    expect_match: true
+    expect_rule_id: 100204
+    expect_level: 10
+    event_fields:
+      win.eventdata.parentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.commandLine: 'cmd.exe /c whoami'
+
+  - name: WmiPrvSE spawns powershell.exe
+    expect_match: true
+    expect_rule_id: 100204
+    expect_level: 10
+    event_fields:
+      win.eventdata.parentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -NoProfile -Command "hostname"'
+
+  - name: WmiPrvSE spawns WmiApSrv.exe (excluded benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.parentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      win.eventdata.image: 'C:\Windows\System32\wbem\WmiApSrv.exe'
+      win.eventdata.commandLine: 'C:\Windows\System32\wbem\WmiApSrv.exe'
+
+  - name: explorer spawns notepad (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.parentImage: 'C:\Windows\Explorer.EXE'
+      win.eventdata.image: 'C:\Windows\System32\notepad.exe'
+      win.eventdata.commandLine: 'notepad.exe'

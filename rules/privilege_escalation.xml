@@ -1,0 +1,37 @@
+<!--
+  Privilege Escalation detection rules (IDs 100400-100499)
+  Platform: Windows (Sysmon EID 12/13) and Linux (journald sudo)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,attack,privilege_escalation,">
+
+  <!--
+    100401 - UAC bypass via registry hijack (T1548.002)
+    Detects HKCU/Classes hijack keys used by auto-elevating binaries
+    (fodhelper.exe, eventvwr.exe, computerdefaults.exe, sdclt.exe).
+    NOTE: verify Sysmon EID 12/13 parent SIDs (61614/61615) on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100401" level="12">
+    <if_sid>61614, 61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Software\\Classes\\(?:ms-settings|mscfile|Folder)\\[sS]hell\\(?:[oO]pen)\\[cC]ommand(?:\\|$)</field>
+    <description>Possible UAC bypass via registry Shell\Open\Command hijack (T1548.002)</description>
+    <mitre>
+      <id>T1548.002</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100402 - Unusual sudo use (T1548.003)
+    Holdout rule: detects sudo spawning interactive shells or common GTFOBins /
+    sudoers editors (default rule 5402 verified on lin-ep01 in baseline notes).
+  -->
+  <rule id="100402" level="8">
+    <if_sid>5402</if_sid>
+    <match type="pcre2">(?i)COMMAND=.*(?:/bin/(?:ba|z|da|k)?sh\b|/(?:usr/)?bin/(?:su|python3?|perl|ruby|find|vim|nano|awk|less|env)\b|\bvisudo\b)</match>
+    <description>Unusual sudo execution spawning shell, interpreter, or visudo (T1548.003)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+</group>

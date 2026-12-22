@@ -1,0 +1,31 @@
+rule_id: 100506
+name: Shell history cleared
+technique: T1070.003
+tactic: Defense Evasion
+platform: linux
+split: holdout
+log_source: auditd (/var/log/audit/audit.log)
+attack_script: attacks/linux/T1070.003-clear-history.sh
+rule_file: rules/defense_evasion.xml
+status: drafted
+
+test_cases:
+  - name: rm .bash_history
+    expect_match: true
+    expect_rule_id: 100506
+    expect_level: 8
+    event_fields:
+      audit.key: 'execve_cmd'
+    raw_execve: 'type=EXECVE msg=audit(1:20): argc=3 a0="rm" a1="-f" a2="/home/lin-ep01/.bash_history"'
+  - name: truncate .bash_history
+    expect_match: true
+    expect_rule_id: 100506
+    expect_level: 8
+    event_fields:
+      audit.key: 'execve_cmd'
+    raw_execve: 'type=EXECVE msg=audit(1:21): argc=4 a0="truncate" a1="-s" a2="0" a3="/home/lin-ep01/.bash_history"'
+  - name: normal bash exit write (benign)
+    expect_match: false
+    event_fields:
+      audit.key: 'history_mod'
+    raw_execve: 'type=SYSCALL msg=audit(1:22): arch=c000003e syscall=257 comm="bash" exe="/usr/bin/bash"'

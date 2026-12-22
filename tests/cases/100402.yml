@@ -1,0 +1,30 @@
+rule_id: 100402
+name: Unusual sudo use
+technique: T1548.003
+tactic: Privilege Escalation
+platform: linux
+split: holdout
+log_source: journald (sudo, default rule 5402)
+attack_script: attacks/linux/T1548.003-sudo-unusual.sh
+rule_file: rules/privilege_escalation.xml
+status: drafted
+
+test_cases:
+  - name: sudo /bin/bash
+    expect_match: true
+    expect_rule_id: 100402
+    expect_level: 8
+    sample_log: 'sudo: lin-ep01 : TTY=pts/0 ; PWD=/home/lin-ep01 ; USER=root ; COMMAND=/bin/bash'
+  - name: sudo python3 GTFOBin
+    expect_match: true
+    expect_rule_id: 100402
+    expect_level: 8
+    sample_log: 'sudo: lin-ep01 : TTY=pts/0 ; PWD=/home/lin-ep01 ; USER=root ; COMMAND=/usr/bin/python3 -c "import os; os.system(\"/bin/sh\")"'
+  - name: sudo visudo
+    expect_match: true
+    expect_rule_id: 100402
+    expect_level: 8
+    sample_log: 'sudo: lin-ep01 : TTY=pts/0 ; PWD=/home/lin-ep01 ; USER=root ; COMMAND=/usr/sbin/visudo'
+  - name: sudo apt update (benign)
+    expect_match: false
+    sample_log: 'sudo: lin-ep01 : TTY=pts/0 ; PWD=/home/lin-ep01 ; USER=root ; COMMAND=/usr/bin/apt-get update'

@@ -1,0 +1,31 @@
+rule_id: 100603
+name: Process discovery
+technique: T1057
+tactic: Discovery
+platform: windows
+split: holdout
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1057-process-discovery.ps1
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: tasklist
+    expect_match: true
+    expect_rule_id: 100603
+    expect_level: 5
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\tasklist.exe'
+      win.eventdata.commandLine: 'tasklist /v'
+  - name: Get-Process
+    expect_match: true
+    expect_rule_id: 100603
+    expect_level: 5
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Get-Process"'
+  - name: benign wmic os
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\wbem\WMIC.exe'
+      win.eventdata.commandLine: 'wmic os get caption'

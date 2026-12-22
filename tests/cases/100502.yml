@@ -1,0 +1,38 @@
+rule_id: 100502
+name: Defender or firewall disabled
+technique: T1562.001
+tactic: Defense Evasion
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1562.001-disable-defender.ps1
+rule_file: rules/defense_evasion.xml
+status: drafted
+
+test_cases:
+  - name: Set-MpPreference DisableRealtimeMonitoring
+    expect_match: true
+    expect_rule_id: 100502
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Set-MpPreference -DisableRealtimeMonitoring $true"'
+  - name: netsh advfirewall off
+    expect_match: true
+    expect_rule_id: 100502
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\netsh.exe'
+      win.eventdata.commandLine: 'netsh advfirewall set allprofiles state off'
+  - name: sc stop WinDefend
+    expect_match: true
+    expect_rule_id: 100502
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\sc.exe'
+      win.eventdata.commandLine: 'sc.exe stop WinDefend'
+  - name: Get-MpComputerStatus (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Get-MpComputerStatus"'

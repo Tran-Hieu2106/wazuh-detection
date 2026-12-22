@@ -1,0 +1,31 @@
+rule_id: 100721
+name: Shadow copies deleted
+technique: T1490
+tactic: Impact
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1490-delete-shadow-copies.ps1
+rule_file: rules/c2_collection_impact.xml
+status: drafted
+
+test_cases:
+  - name: vssadmin delete shadows
+    expect_match: true
+    expect_rule_id: 100721
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\vssadmin.exe'
+      win.eventdata.commandLine: 'vssadmin.exe delete shadows /all /quiet'
+  - name: bcdedit recoveryenabled no
+    expect_match: true
+    expect_rule_id: 100721
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\bcdedit.exe'
+      win.eventdata.commandLine: 'bcdedit /set {default} recoveryenabled no'
+  - name: vssadmin list shadows (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\vssadmin.exe'
+      win.eventdata.commandLine: 'vssadmin.exe list shadows'

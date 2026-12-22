@@ -1,0 +1,24 @@
+rule_id: 100611
+name: RDP lateral movement (logon type 10)
+technique: T1021.001
+tactic: Lateral Movement
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Security-Auditing (EID 4624)
+attack_script: attacks/windows/T1021.001-rdp-lateral.md
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: Security 4624 logonType 10
+    expect_match: true
+    expect_rule_id: 100611
+    expect_level: 8
+    event_fields:
+      win.system.eventID: '4624'
+      win.eventdata.logonType: '10'
+  - name: Security 4624 interactive console logonType 2 (benign)
+    expect_match: false
+    event_fields:
+      win.system.eventID: '4624'
+      win.eventdata.logonType: '2'

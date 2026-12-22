@@ -1,0 +1,28 @@
+rule_id: 100302
+name: Registry Run key modified
+technique: T1547.001
+tactic: Persistence
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 12/13)
+attack_script: attacks/windows/T1547.001-run-key.ps1
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: HKCU Run key value set
+    expect_match: true
+    expect_rule_id: 100302
+    expect_level: 10
+    event_fields:
+      win.eventdata.targetObject: 'HKU\S-1-5-21-123456\Software\Microsoft\Windows\CurrentVersion\Run\LabPersist'
+  - name: HKLM RunOnce key
+    expect_match: true
+    expect_rule_id: 100302
+    expect_level: 10
+    event_fields:
+      win.eventdata.targetObject: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\RunOnce\Updater'
+  - name: Unrelated Explorer key (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.targetObject: 'HKU\S-1-5-21-123456\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Hidden'

@@ -1,0 +1,31 @@
+rule_id: 100602
+name: Account discovery
+technique: T1087
+tactic: Discovery
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1087-account-discovery.ps1
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: whoami
+    expect_match: true
+    expect_rule_id: 100602
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\whoami.exe'
+      win.eventdata.commandLine: 'whoami /all'
+  - name: net user
+    expect_match: true
+    expect_rule_id: 100602
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\net.exe'
+      win.eventdata.commandLine: 'net user'
+  - name: net use share (benign/different)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\net.exe'
+      win.eventdata.commandLine: 'net use'

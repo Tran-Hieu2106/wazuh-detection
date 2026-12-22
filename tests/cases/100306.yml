@@ -1,0 +1,24 @@
+rule_id: 100306
+name: SSH authorized_keys modified
+technique: T1098.004
+tactic: Persistence
+platform: linux
+split: holdout
+log_source: auditd (/var/log/audit/audit.log, key=ssh_keys)
+attack_script: attacks/linux/T1098.004-authorized-keys.sh
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: authorized_keys modified
+    expect_match: true
+    expect_rule_id: 100306
+    expect_level: 10
+    event_fields:
+      audit.key: 'ssh_keys'
+    raw_log: 'type=PATH msg=audit(1:10): item=0 name="/home/lin-ep01/.ssh/authorized_keys" nametype=NORMAL'
+  - name: known_hosts updated (benign)
+    expect_match: false
+    event_fields:
+      audit.key: 'ssh_keys'
+    raw_log: 'type=PATH msg=audit(1:11): item=0 name="/home/lin-ep01/.ssh/known_hosts" nametype=NORMAL'

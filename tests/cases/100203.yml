@@ -1,0 +1,56 @@
+rule_id: 100203
+name: Suspicious cmd.exe execution
+technique: T1059.003
+tactic: Execution
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1059.003-cmd-suspicious.ps1
+rule_file: rules/execution.xml
+status: drafted  # pending wazuh-logtest on wazuh01
+
+notes: >
+  Detects cmd.exe invoked with /c or /k from script, LOLBin, or Office parents.
+  Excludes normal explorer.exe user shells to keep baseline noise low.
+
+test_cases:
+  - name: powershell spawns cmd /c
+    expect_match: true
+    expect_rule_id: 100203
+    expect_level: 8
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'cmd.exe /c whoami'
+
+  - name: word spawns cmd /c
+    expect_match: true
+    expect_rule_id: 100203
+    expect_level: 8
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'
+      win.eventdata.commandLine: 'cmd.exe /c calc.exe'
+
+  - name: mshta spawns cmd /k
+    expect_match: true
+    expect_rule_id: 100203
+    expect_level: 8
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\mshta.exe'
+      win.eventdata.commandLine: 'cmd.exe /k ipconfig'
+
+  - name: explorer spawns interactive cmd (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Windows\Explorer.EXE'
+      win.eventdata.commandLine: '"C:\Windows\System32\cmd.exe"'
+
+  - name: powershell spawns cmd without /c or /k (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'cmd.exe'

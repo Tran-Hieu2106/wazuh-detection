@@ -1,0 +1,22 @@
+rule_id: 100304
+name: Local account created
+technique: T1136.001
+tactic: Persistence
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Security-Auditing (EID 4720)
+attack_script: attacks/windows/T1136.001-local-account-create.ps1
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: Security 4720 account created
+    expect_match: true
+    expect_rule_id: 100304
+    expect_level: 8
+    event_fields:
+      win.system.eventID: '4720'
+  - name: Security 4624 logon (benign)
+    expect_match: false
+    event_fields:
+      win.system.eventID: '4624'

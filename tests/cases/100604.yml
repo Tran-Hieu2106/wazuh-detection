@@ -1,0 +1,31 @@
+rule_id: 100604
+name: File and directory discovery
+technique: T1083
+tactic: Discovery
+platform: windows
+split: holdout
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1083-file-discovery.ps1
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: cmd dir /s
+    expect_match: true
+    expect_rule_id: 100604
+    expect_level: 5
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.commandLine: 'cmd.exe /c dir /s C:\Users'
+  - name: Get-ChildItem -Recurse
+    expect_match: true
+    expect_rule_id: 100604
+    expect_level: 5
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Get-ChildItem C:\Users -Recurse -Filter *.kdbx"'
+  - name: non-recursive dir (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.commandLine: 'cmd.exe /c dir C:\Temp'

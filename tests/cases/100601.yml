@@ -1,0 +1,31 @@
+rule_id: 100601
+name: System information discovery
+technique: T1082
+tactic: Discovery
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1082-system-info-discovery.ps1
+rule_file: rules/discovery_lateral.xml
+status: drafted
+
+test_cases:
+  - name: systeminfo.exe
+    expect_match: true
+    expect_rule_id: 100601
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\systeminfo.exe'
+      win.eventdata.commandLine: 'systeminfo'
+  - name: PowerShell Get-ComputerInfo
+    expect_match: true
+    expect_rule_id: 100601
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Get-ComputerInfo"'
+  - name: benign notepad
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\notepad.exe'
+      win.eventdata.commandLine: 'notepad.exe notes.txt'

@@ -25,4 +25,71 @@
     </mitre>
   </rule>
 
+  <!--
+    100202 - PowerShell download cradle (T1059.001)
+    Holdout rule: detects common PowerShell remote download/execution primitives
+    (WebClient DownloadString/File/Data, IWR/IRM, Start-BitsTransfer, HttpClient,
+    or curl/wget piped to IEX).
+    NOTE: verify PowerShell 4104 companion rule later if needed; this rule uses Sysmon EID 1.
+  -->
+  <rule id="100202" level="10">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Net\.WebClient|Download(?:String|File|Data)\s*\(|Invoke-WebRequest|\biwr\b.*https?://|Invoke-RestMethod|\birm\b.*https?://|Start-BitsTransfer|System\.Net\.Http\.HttpClient|\b(?:curl|wget)\b[^|]*\|\s*(?:iex|Invoke-Expression))</field>
+    <description>PowerShell download cradle command detected (T1059.001)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100203 - Suspicious cmd.exe execution (T1059.003)
+    Detects cmd.exe invoked with /c or /k by scripting, LOLBin, or Office parents
+    (reduces noise from interactive explorer.exe command prompts).
+    NOTE: verify precedence against default rule 92032 (level 3) via wazuh-logtest.
+  -->
+  <rule id="100203" level="8">
+    <if_sid>61603, 92032</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\cmd\.exe$</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\(?:powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|winword|excel|powerpnt)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[/-][ck]\s+\S</field>
+    <description>cmd.exe spawned with /c or /k by script, LOLBin, or Office parent (T1059.003)</description>
+    <mitre>
+      <id>T1059.003</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100204 - WMI process creation (T1047)
+    Detects processes spawned directly by WmiPrvSE.exe (covers wmic process call create,
+    Invoke-WmiMethod, Invoke-CimMethod, and remote WMI execution).
+    NOTE: tune exclusions after checking 24h clean baseline for benign WmiPrvSE children.
+  -->
+  <rule id="100204" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\WmiPrvSE\.exe$</field>
+    <field name="win.eventdata.image" negate="yes" type="pcre2">(?i)\\(?:WmiApSrv|TrustedInstaller|MoUsoCoreWorker)\.exe$</field>
+    <description>Process spawned by WmiPrvSE.exe (WMI execution, T1047)</description>
+    <mitre>
+      <id>T1047</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100206 - Unusual shell spawned on Linux (T1059.004)
+    Holdout rule: matches auditd execve events (keys execve_cmd / execve_root) showing
+    reverse-shell or obfuscated interpreter patterns (/dev/tcp, mkfifo, nc -e,
+    interactive bash/sh -i, python -c pty/socket/subprocess, or base64 -d pipe).
+    NOTE: verify parent SID 80700 and audit.key field decoding on wazuh01 with wazuh-logtest.
+  -->
+  <rule id="100206" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^execve_(?:cmd|root)$</field>
+    <match type="pcre2">(?i)(?:/dev/(?:tcp|udp)/|\bmkfifo\b|\bnc(?:at)?\b.*[\s"](?:-e|-c)[\s"]|\bpython3?\b.*[\s"]-c[\s"].*(?:pty|socket|subprocess)|\b(?:bash|sh|dash|zsh)\b.*[\s"]-i[\s"]|\bbase64\b.*[\s"](?:-d|--decode)[\s"])</match>
+    <description>Unusual or reverse shell execution pattern on Linux (T1059.004)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+
 </group>

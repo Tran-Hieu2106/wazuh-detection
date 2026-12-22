@@ -1,0 +1,54 @@
+<!--
+  Command & Control, Collection, and Impact detection rules (IDs 100700-100799)
+  Platform: Windows (Sysmon EID 1)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,attack,c2,collection,impact,">
+
+  <!--
+    100701 - Tool download with certutil / curl / wget / bitsadmin (T1105)
+    Detects common Windows ingress tool transfer utilities downloading remote payloads.
+    NOTE: Linux companion (curl/wget via auditd execve) can be added as 100703.
+  -->
+  <rule id="100701" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:certutil|bitsadmin|curl|wget)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bcertutil(?:\.exe)?["']?\s+.*(?:[/-]urlcache|[/-]split|[/-]decode)\b|\bbitsadmin(?:\.exe)?["']?\s+.*[/-]transfer\b|\b(?:curl|wget)(?:\.exe)?["']?\s+.*https?://)</field>
+    <description>Possible ingress tool transfer via certutil/bitsadmin/curl/wget (T1105)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100711 - Data archived before collection (T1560)
+    Detects command-line archiving via 7z, rar, tar -c, PowerShell Compress-Archive,
+    or makecab on Windows (Sysmon EID 1).
+    NOTE: Linux companion (tar/zip via auditd execve) can be added as 100712.
+  -->
+  <rule id="100711" level="6">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:7z|7za|rar|tar|makecab|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\b(?:7z|7za|rar)(?:\.exe)?["']?\s+a\b|\btar(?:\.exe)?["']?\s+.*(?:-[a-z]*c[a-z]*\b|--create\b)|\bCompress-Archive\b|\bmakecab(?:\.exe)?\b)</field>
+    <description>Data archiving command executed (T1560)</description>
+    <mitre>
+      <id>T1560</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100721 - Shadow copies deleted / recovery inhibited (T1490)
+    Detects vssadmin delete shadows, wbadmin delete catalog, wmic shadowcopy delete,
+    or bcdedit disabling recovery (classic ransomware precursor).
+  -->
+  <rule id="100721" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:vssadmin|wbadmin|wmic|bcdedit)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bvssadmin(?:\.exe)?["']?\s+delete\s+shadows\b|\bwbadmin(?:\.exe)?["']?\s+delete\s+catalog\b|\bwmic(?:\.exe)?["']?\s+shadowcopy\s+delete\b|\bbcdedit(?:\.exe)?["']?\s+.*recoveryenabled\s+no\b)</field>
+    <description>Volume shadow copies deleted or Windows recovery disabled (T1490)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+  </rule>
+
+</group>

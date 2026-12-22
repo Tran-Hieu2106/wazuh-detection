@@ -1,0 +1,34 @@
+rule_id: 100111
+name: LSASS memory access
+technique: T1003.001
+tactic: Credential Access
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 10)
+attack_script: attacks/windows/T1003.001-lsass-access.ps1
+rule_file: rules/credential_access.xml
+status: drafted
+
+test_cases:
+  - name: Mimikatz/procdump 0x1010 access to lsass
+    expect_match: true
+    expect_rule_id: 100111
+    expect_level: 12
+    event_fields:
+      win.eventdata.targetImage: 'C:\Windows\System32\lsass.exe'
+      win.eventdata.grantedAccess: '0x1010'
+      win.eventdata.sourceImage: 'C:\Temp\procdump.exe'
+  - name: Full access 0x1fffff from PowerShell
+    expect_match: true
+    expect_rule_id: 100111
+    expect_level: 12
+    event_fields:
+      win.eventdata.targetImage: 'C:\Windows\System32\lsass.exe'
+      win.eventdata.grantedAccess: '0x1fffff'
+      win.eventdata.sourceImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+  - name: csrss.exe accessing lsass (excluded benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.targetImage: 'C:\Windows\System32\lsass.exe'
+      win.eventdata.grantedAccess: '0x1010'
+      win.eventdata.sourceImage: 'C:\Windows\System32\csrss.exe'

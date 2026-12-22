@@ -1,0 +1,24 @@
+rule_id: 100112
+name: Read of /etc/shadow
+technique: T1003.008
+tactic: Credential Access
+platform: linux
+split: holdout
+log_source: auditd (/var/log/audit/audit.log, key=shadow_read)
+attack_script: attacks/linux/T1003.008-read-shadow.sh
+rule_file: rules/credential_access.xml
+status: drafted
+
+test_cases:
+  - name: cat /etc/shadow
+    expect_match: true
+    expect_rule_id: 100112
+    expect_level: 10
+    event_fields:
+      audit.key: 'shadow_read'
+      audit.exe: '/usr/bin/cat'
+  - name: unix_chkpwd PAM read (excluded benign)
+    expect_match: false
+    event_fields:
+      audit.key: 'shadow_read'
+      audit.exe: '/usr/sbin/unix_chkpwd'

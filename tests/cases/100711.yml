@@ -1,0 +1,38 @@
+rule_id: 100711
+name: Data archived before collection
+technique: T1560
+tactic: Collection
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1560-archive-data.sh
+rule_file: rules/c2_collection_impact.xml
+status: drafted
+
+test_cases:
+  - name: PowerShell Compress-Archive
+    expect_match: true
+    expect_rule_id: 100711
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "Compress-Archive -Path C:\Temp\loot -DestinationPath C:\Temp\loot.zip"'
+  - name: 7z creating archive
+    expect_match: true
+    expect_rule_id: 100711
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Program Files\7-Zip\7z.exe'
+      win.eventdata.commandLine: '7z.exe a C:\Temp\exfil.7z C:\Users\Public\*'
+  - name: tar -czf
+    expect_match: true
+    expect_rule_id: 100711
+    expect_level: 6
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\tar.exe'
+      win.eventdata.commandLine: 'tar.exe -czf C:\Temp\out.tar.gz C:\Temp\data'
+  - name: tar extracting (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\tar.exe'
+      win.eventdata.commandLine: 'tar.exe -xzf C:\Temp\pkg.tar.gz'

@@ -1,0 +1,98 @@
+<!--
+  Defense Evasion detection rules (IDs 100500-100599)
+  Platform: Windows (Security 1102, Sysmon EID 1) and Linux (auditd)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,attack,defense_evasion,">
+
+  <!--
+    100501 - Windows event log cleared (T1070.001)
+    Detects Security Event ID 1102 (audit log cleared). Uses base Audit Success
+    SID 60103 + eventID 1102 to avoid sub-rule drift; verify on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100501" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^1102$</field>
+    <description>Windows Security event log cleared (Event ID 1102, T1070.001)</description>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100502 - Defender or firewall disabled (T1562.001)
+    Detects PowerShell Set-MpPreference disabling protections, stopping/disabling
+    WinDefend via sc.exe, or disabling Windows Firewall via netsh / PowerShell.
+  -->
+  <rule id="100502" level="12">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh|sc|netsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Set-MpPreference\b.*(?:-Disable(?:RealtimeMonitoring|BehaviorMonitoring|IOAVProtection|ScriptScanning|BlockAtFirstSeen)\s+\$?true|-ExclusionPath\b)|\bsc(?:\.exe)?["']?\s+(?:stop|config)\s+WinDefend\b|\bnetsh(?:\.exe)?["']?\s+advfirewall\s+set\s+.*state\s+off\b|Set-NetFirewallProfile\b.*-Enabled\s+False\b)</field>
+    <description>Windows Defender or firewall disabled or weakened (T1562.001)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100503 - Rundll32 abuse (T1218.011)
+    Detects suspicious rundll32.exe invocations (javascript:, remote URL,
+    Temp/Public/AppData/ProgramData DLL, or comsvcs.dll MiniDump).
+  -->
+  <rule id="100503" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\rundll32\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:javascript:|https?://|\\(?:Temp|Users\\Public|ProgramData|AppData)\\.*|comsvcs(?:\.dll)?[,\s]+(?:#24|MiniDump))</field>
+    <description>Suspicious rundll32.exe execution (T1218.011)</description>
+    <mitre>
+      <id>T1218.011</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100504 - Mshta abuse (T1218.005)
+    Detects mshta.exe executing inline script (javascript:/vbscript:), remote URLs,
+    or HTA payloads.
+  -->
+  <rule id="100504" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\mshta\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:javascript:|vbscript:|https?://|\.hta\b)</field>
+    <description>Suspicious mshta.exe execution (T1218.005)</description>
+    <mitre>
+      <id>T1218.005</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100505 - Regsvr32 abuse (T1218.010)
+    Holdout rule: detects regsvr32.exe Squiblydoo / remote scriptlet loading
+    (scrobj.dll or /i:http(s)://).
+  -->
+  <rule id="100505" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\regsvr32\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:scrobj\.dll|/i:[\s"']*https?://)</field>
+    <description>Suspicious regsvr32.exe remote or scrobj.dll execution (T1218.010)</description>
+    <mitre>
+      <id>T1218.010</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100506 - Shell history cleared (T1070.003)
+    Holdout rule: detects deletion/truncation of bash/zsh history or disabling HISTFILE/HISTSIZE
+    via auditd execve (avoids noisy normal bash logout writes).
+    Note: shell builtins like `history -c` are not logged by auditd execve.
+  -->
+  <rule id="100506" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^(?:history_mod|execve_(?:cmd|root))$</field>
+    <match type="pcre2">(?i)(?:\b(?:rm|truncate|shred|unlink)\b.*(?:\.bash_history|\.zsh_history)|HISTSIZE[\s="']+0\b|unset[\s"]+HISTFILE\b)</match>
+    <description>Linux shell history deleted, truncated, or disabled (T1070.003)</description>
+    <mitre>
+      <id>T1070.003</id>
+    </mitre>
+  </rule>
+
+</group>

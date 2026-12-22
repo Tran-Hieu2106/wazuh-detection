@@ -1,0 +1,98 @@
+<!--
+  Persistence detection rules (IDs 100300-100399)
+  Platform: Windows (Sysmon EID 1/12/13, Security 4720) and Linux (auditd)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,attack,persistence,">
+
+  <!--
+    100301 - Scheduled task created (T1053.005)
+    Detects schtasks.exe /create or PowerShell Register-ScheduledTask via Sysmon EID 1.
+    NOTE: pair with Security 4698 check on wazuh01 if needed.
+  -->
+  <rule id="100301" level="8">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:schtasks|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:schtasks(?:\.exe)?["']?\s+.*[/-]create\b|Register-ScheduledTask\b)</field>
+    <description>Scheduled task created via schtasks or PowerShell (T1053.005)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100302 - Registry Run key modified (T1547.001)
+    Detects creation or modification of Windows autostart Run / RunOnce / RunOnceEx
+    registry keys via Sysmon EID 12/13.
+    NOTE: verify Sysmon EID 12/13 parent SIDs (61614/61615) on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100302" level="10">
+    <if_sid>61614, 61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\SOFTWARE\\(?:WOW6432Node\\)?Microsoft\\Windows\\CurrentVersion\\(?:Run|RunOnce|RunOnceEx|Policies\\Explorer\\Run)(?:\\|$)</field>
+    <description>Windows Registry Run key created or modified (T1547.001)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100303 - New Windows service installed (T1543.003)
+    Holdout rule: detects service creation via sc.exe create or PowerShell New-Service
+    (Sysmon EID 1). Security 4697 / System 7045 can be added as a companion check.
+  -->
+  <rule id="100303" level="10">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:sc|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsc(?:\.exe)?["']?\s+create\b|\bNew-Service\b)</field>
+    <description>New Windows service created via sc.exe or PowerShell (T1543.003)</description>
+    <mitre>
+      <id>T1543.003</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100304 - Local account created (T1136.001)
+    Detects Windows Security Event ID 4720 (user account created).
+    Uses base Audit Success SID 60103 + eventID 4720 to avoid minor sub-rule ID drift;
+    verify branch precedence against default 60109/60110 on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100304" level="8">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Windows local user account created (Security 4720, T1136.001)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100305 - Cron job created or modified (T1053.003)
+    Matches auditd events tagged cron_mod (watches on /etc/crontab, /etc/cron.*,
+    and /var/spool/cron/crontabs/).
+    NOTE: verify parent SID 80700 and audit.key decoding on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100305" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^cron_mod$</field>
+    <description>Linux cron job file created or modified (T1053.003)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100306 - SSH authorized_keys modified (T1098.004)
+    Holdout rule: matches auditd events tagged ssh_keys referencing authorized_keys.
+    NOTE: verify parent SID 80700 and audit.key decoding on wazuh01 via wazuh-logtest.
+  -->
+  <rule id="100306" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^ssh_keys$</field>
+    <match type="pcre2">(?i)authorized_keys</match>
+    <description>SSH authorized_keys file created or modified (T1098.004)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,0 +1,22 @@
+rule_id: 100501
+name: Windows event log cleared
+technique: T1070.001
+tactic: Defense Evasion
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Security-Auditing (EID 1102)
+attack_script: attacks/windows/T1070.001-clear-eventlog.ps1
+rule_file: rules/defense_evasion.xml
+status: drafted
+
+test_cases:
+  - name: Security 1102 audit log cleared
+    expect_match: true
+    expect_rule_id: 100501
+    expect_level: 12
+    event_fields:
+      win.system.eventID: '1102'
+  - name: Security 4688 process creation (benign)
+    expect_match: false
+    event_fields:
+      win.system.eventID: '4688'

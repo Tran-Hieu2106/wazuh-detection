@@ -1,0 +1,59 @@
+rule_id: 100102
+name: Windows logon brute force (RDP / network logon)
+technique: T1110
+tactic: Credential Access
+platform: windows
+split: holdout
+log_source: Microsoft-Windows-Security-Auditing (EID 4625)
+attack_script: attacks/windows/T1110-rdp-bruteforce.ps1
+rule_file: rules/credential_access.xml
+status: drafted  # pending wazuh-logtest on wazuh01
+
+notes: >
+  Holdout rule. Correlates >= 5 Security 4625 events (default rule 60122)
+  with logonType 3 (network/SMB) or 10 (RDP) from the same source IP within 60s.
+
+test_cases:
+  - name: 5 failed RDP logons (type 10) from same IP
+    expect_match: true
+    expect_rule_id: 100102
+    expect_level: 10
+    event_count: 5
+    timeframe_seconds: 30
+    event_fields:
+      win.system.eventID: "4625"
+      win.eventdata.logonType: "10"
+      win.eventdata.ipAddress: "192.168.56.99"
+
+  - name: 5 failed SMB/network logons (type 3) from same IP
+    expect_match: true
+    expect_rule_id: 100102
+    expect_level: 10
+    event_count: 5
+    timeframe_seconds: 30
+    event_fields:
+      win.system.eventID: "4625"
+      win.eventdata.logonType: "3"
+      win.eventdata.ipAddress: "192.168.56.99"
+
+  - name: 5 failed interactive console logons (type 2, excluded)
+    expect_match: false
+    event_count: 5
+    timeframe_seconds: 30
+    event_fields:
+      win.system.eventID: "4625"
+      win.eventdata.logonType: "2"
+      win.eventdata.ipAddress: "-"
+
+  - name: 2 failed RDP logons below threshold (benign)
+    expect_match: false
+    event_count: 2
+    timeframe_seconds: 30
+    event_fields:
+      win.system.eventID: "4625"
+      win.eventdata.logonType: "10"
+      win.eventdata.ipAddress: "192.168.56.1"
+
+verification_commands:
+  - "sudo /var/ossec/bin/wazuh-analysisd -t"
+  - "sudo /var/ossec/bin/wazuh-logtest   # replay real 4625 JSON event 5 times"

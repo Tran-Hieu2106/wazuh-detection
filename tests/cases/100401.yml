@@ -1,0 +1,28 @@
+rule_id: 100401
+name: UAC bypass
+technique: T1548.002
+tactic: Privilege Escalation
+platform: windows
+split: dev
+log_source: Microsoft-Windows-Sysmon/Operational (EID 12/13)
+attack_script: attacks/windows/T1548.002-uac-bypass.ps1
+rule_file: rules/privilege_escalation.xml
+status: drafted
+
+test_cases:
+  - name: ms-settings fodhelper hijack
+    expect_match: true
+    expect_rule_id: 100401
+    expect_level: 12
+    event_fields:
+      win.eventdata.targetObject: 'HKU\S-1-5-21-123456\Software\Classes\ms-settings\Shell\Open\command\DelegateExecute'
+  - name: mscfile eventvwr hijack
+    expect_match: true
+    expect_rule_id: 100401
+    expect_level: 12
+    event_fields:
+      win.eventdata.targetObject: 'HKU\S-1-5-21-123456\Software\Classes\mscfile\shell\open\command\(Default)'
+  - name: unrelated Classes key (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.targetObject: 'HKU\S-1-5-21-123456\Software\Classes\.txt\OpenWithProgids'

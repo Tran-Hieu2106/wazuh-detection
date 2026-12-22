@@ -1,0 +1,131 @@
+<!--
+  Discovery & Lateral Movement detection rules (IDs 100600-100699)
+  Platform: Windows (Sysmon EID 1, Security 4624) and Linux (auditd, journald/sshd)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,attack,discovery,lateral_movement,">
+
+  <!--
+    100601 - System information discovery (T1082)
+    Detects common Windows host-recon commands (systeminfo, hostname, ver,
+    msinfo32, Get-ComputerInfo, wmic os).
+    NOTE: Linux companion (uname/hostnamectl/lscpu via auditd) can be added as 100621.
+  -->
+  <rule id="100601" level="6">
+    <if_sid>61603, 92031, 92033</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:systeminfo|hostname|msinfo32|cmd|powershell|pwsh|wmic)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsysteminfo(?:\.exe)?\b|\bhostname(?:\.exe)?\b|\bmsinfo32(?:\.exe)?\b|\bcmd(?:\.exe)?["']?\s+[/-]c\s+ver\b|\bGet-ComputerInfo\b|\bwmic(?:\.exe)?["']?\s+os\b)</field>
+    <description>System information discovery command executed (T1082)</description>
+    <mitre>
+      <id>T1082</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100602 - Account discovery (T1087)
+    Detects Windows account/group enumeration (whoami, net user/group/localgroup/accounts,
+    Get-LocalUser, Get-ADUser, quser, qwinsta). Elevates default 92031/92033 (level 3)
+    with explicit T1087 ATT&CK tagging.
+  -->
+  <rule id="100602" level="6">
+    <if_sid>61603, 92031, 92033</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:whoami|net|net1|quser|qwinsta|query|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bwhoami(?:\.exe)?\b|\bnet1?(?:\.exe)?["']?\s+(?:user|localgroup|group|accounts)\b|\b(?:Get-LocalUser|Get-LocalGroup|Get-ADUser|Get-ADGroup)\b|\b(?:quser|qwinsta)(?:\.exe)?\b|\bquery(?:\.exe)?["']?\s+user\b)</field>
+    <description>Account or group discovery command executed (T1087)</description>
+    <mitre>
+      <id>T1087</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100603 - Process discovery (T1057)
+    Holdout rule: detects Windows process enumeration (tasklist, qprocess,
+    Get-Process, wmic process list).
+  -->
+  <rule id="100603" level="5">
+    <if_sid>61603, 92031, 92033</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:tasklist|qprocess|query|wmic|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\btasklist(?:\.exe)?\b|\bqprocess(?:\.exe)?\b|\bquery(?:\.exe)?["']?\s+process\b|\bGet-Process\b|\bwmic(?:\.exe)?["']?\s+process\s+(?:list|get)\b)</field>
+    <description>Process discovery command executed (T1057)</description>
+    <mitre>
+      <id>T1057</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100604 - File and directory discovery (T1083)
+    Holdout rule: detects recursive file/directory searches typical of recon
+    (dir /s, tree, where /r, Get-ChildItem -Recurse, findstr /s).
+  -->
+  <rule id="100604" level="5">
+    <if_sid>61603, 92031, 92033</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:cmd|tree|where|findstr|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bdir\b.*[/-]s\b|\btree(?:\.com|\.exe)?\b|\bwhere(?:\.exe)?["']?\s+[/-]r\b|\bGet-ChildItem\b.*-Recurse\b|\bfindstr(?:\.exe)?["']?\s+.*[/-]s\b)</field>
+    <description>Recursive file or directory discovery command executed (T1083)</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100605 - Internal network service scan (T1046)
+    Detects port/service scanning tools executed on Linux (auditd execve_cmd/execve_root).
+    Uses [\s"] boundaries because auditd quotes EXECVE arguments.
+  -->
+  <rule id="100605" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^execve_(?:cmd|root)$</field>
+    <match type="pcre2">(?i)(?:[\s"/](?:nmap|masscan|zmap|rustscan)[\s"]|\bnc(?:at)?\b.*[\s"]-z[\sv"])</match>
+    <description>Network port or service scan command executed on Linux (T1046)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100611 - RDP lateral movement (logon type 10, T1021.001)
+    Detects successful Windows Security 4624 RDP logon (logonType 10).
+    Uses base Audit Success SID 60103 + eventID 4624; verify precedence on wazuh01.
+  -->
+  <rule id="100611" level="8">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType">^10$</field>
+    <description>Successful RDP logon detected (Security 4624 type 10, T1021.001)</description>
+    <mitre>
+      <id>T1021.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100612 - SMB / admin share access (logon type 3, T1021.002)
+    Holdout rule: detects remote network logons (Security 4624 type 3) by user
+    accounts from non-loopback IPs (excludes machine/anonymous/local accounts).
+  -->
+  <rule id="100612" level="7">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType">^3$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">(?i)(?:\$$|^ANONYMOUS LOGON$|^LOCAL SERVICE$|^NETWORK SERVICE$|^SYSTEM$)</field>
+    <field name="win.eventdata.ipAddress" negate="yes" type="pcre2">^(?:-|127\.0\.0\.1|::1)$</field>
+    <description>Remote network/SMB logon by user account (Security 4624 type 3, T1021.002)</description>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100613 - SSH lateral movement (T1021.004)
+    Detects accepted SSH logins on Linux (default rule 5715).
+    NOTE: allowlist expected management host (192.168.56.1) via CDB list if noisy.
+  -->
+  <rule id="100613" level="6">
+    <if_sid>5715</if_sid>
+    <match type="pcre2">Accepted\s+(?:password|publickey|keyboard-interactive)</match>
+    <description>Successful SSH login detected on Linux (T1021.004)</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+  </rule>
+
+</group>

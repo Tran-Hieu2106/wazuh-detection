@@ -1,0 +1,31 @@
+rule_id: 100303
+name: New Windows service installed
+technique: T1543.003
+tactic: Persistence
+platform: windows
+split: holdout
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1543.003-service-create.ps1
+rule_file: rules/persistence.xml
+status: drafted
+
+test_cases:
+  - name: sc.exe create service
+    expect_match: true
+    expect_rule_id: 100303
+    expect_level: 10
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\sc.exe'
+      win.eventdata.commandLine: 'sc.exe create LabSvc binPath= "C:\Temp\svc.exe" start= auto'
+  - name: PowerShell New-Service
+    expect_match: true
+    expect_rule_id: 100303
+    expect_level: 10
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: 'powershell.exe -Command "New-Service -Name LabSvc -BinaryPathName C:\Temp\svc.exe"'
+  - name: sc.exe query (benign)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\sc.exe'
+      win.eventdata.commandLine: 'sc.exe query WinDefend'
