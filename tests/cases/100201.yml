@@ -1,0 +1,80 @@
+rule_id: 100201
+name: PowerShell encoded command
+technique: T1059.001
+tactic: Execution
+platform: windows
+log_source: Microsoft-Windows-Sysmon/Operational (EID 1)
+attack_script: attacks/windows/T1059.001-encoded-ps.ps1
+rule_file: rules/execution.xml
+status: drafted  # pending wazuh-logtest on wazuh01
+
+notes: >
+  Default rule 92057 (level 12) misses -enc and longer prefixes not listed in
+  its regex (e.g. -encod, -encoded, -encodedc) and requires parentImage to be
+  powershell.exe. Rule 100201 matches powershell.exe or pwsh.exe from any
+  parent and checks the full prefix set of -EncodedCommand (plus -ec / -ea).
+
+test_cases:
+  - name: enc-long (-EncodedCommand)
+    expect_match: true
+    expect_rule_id: 100201
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: '"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGwAYQBiAC0AdABlAHMAdAAnAA=='
+
+  - name: enc-short (-enc, missed by default 92057)
+    expect_match: true
+    expect_rule_id: 100201
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: '"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGwAYQBiAC0AdABlAHMAdAAnAA=='
+
+  - name: enc-e (-e)
+    expect_match: true
+    expect_rule_id: 100201
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.commandLine: '"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -e VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGwAYQBiAC0AdABlAHMAdAAnAA=='
+
+  - name: via-cmd (parent is cmd.exe)
+    expect_match: true
+    expect_rule_id: 100201
+    expect_level: 12
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.commandLine: 'powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGwAYQBiAC0AdABlAHMAdAAnAA=='
+
+  - name: benign-encoding-param (must NOT match -Encoding)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\Explorer.EXE'
+      win.eventdata.commandLine: 'powershell.exe -NoProfile -Command "Get-Content test.txt -Encoding UTF8"'
+
+  - name: benign-erroraction-param (must NOT match -ErrorAction)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      win.eventdata.parentImage: 'C:\Windows\Explorer.EXE'
+      win.eventdata.commandLine: 'powershell.exe -NoProfile -Command "Get-ChildItem C:\Temp -ErrorAction SilentlyContinue"'
+
+  - name: benign-cmd-echo (image is not powershell.exe)
+    expect_match: false
+    event_fields:
+      win.eventdata.image: 'C:\Windows\System32\cmd.exe'
+      win.eventdata.parentImage: 'C:\Windows\Explorer.EXE'
+      win.eventdata.commandLine: 'cmd.exe /c echo -enc test'
+
+verification_commands:
+  - "sudo cp rules/execution.xml /var/ossec/etc/rules/execution.xml"
+  - "sudo chown root:wazuh /var/ossec/etc/rules/execution.xml && sudo chmod 640 /var/ossec/etc/rules/execution.xml"
+  - "sudo /var/ossec/bin/wazuh-analysisd -t"
+  - "sudo /var/ossec/bin/wazuh-logtest   # paste raw JSON Sysmon EID 1 events from alerts.json/archives.json"
+  - "sudo systemctl restart wazuh-manager # only after -t and wazuh-logtest pass"

@@ -1,0 +1,28 @@
+<!--
+  Execution detection rules (IDs 100200-100299)
+  Platform: Windows (Sysmon EID 1) and Linux (auditd execve)
+  Tested with: scripts/lint_rules.py and wazuh-logtest (see tests/cases/)
+-->
+<group name="local,sysmon,attack,execution,">
+
+  <!--
+    100201 - PowerShell encoded command (T1059.001)
+    Why custom: default Wazuh rule 92057 (0800-sysmon_id_1.xml, level 12) requires
+    parentImage to match powershell.exe and only matches a partial prefix list
+    (encodedcommand|e|ea|ec|encodeda|encode|en|enco), missing -enc, -encod,
+    -encoded, -encodedc, longer prefixes, pwsh.exe, and non-PowerShell parents
+    (e.g., cmd.exe /c powershell.exe -enc ...).
+    See docs/references/baseline-default-rules.md and tests/cases/100201.yml.
+    NOTE: verify branch precedence vs 92027/92057 with wazuh-logtest on wazuh01.
+  -->
+  <rule id="100201" level="12">
+    <if_sid>61603, 92027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:^|\s)[-/](?:e|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand|ec|ea)(?:\s|$)</field>
+    <description>PowerShell executed with an encoded command flag (T1059.001)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>

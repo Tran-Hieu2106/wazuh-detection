@@ -1,0 +1,62 @@
+# Wazuh detection lab - Linux auditd rules (configuration B)
+# Deploy to: /etc/audit/rules.d/wazuh-detection.rules
+# Load with: sudo augenrules --load
+#
+# Maps to planned Linux detections in docs/rule-catalog.csv:
+#   - 100206 T1059.004 Unusual shell spawned on Linux (execve)
+#   - 100304 T1136.001 Local account created (identity)
+#   - 100305 T1053.003 Cron job created or modified (cron_mod)
+#   - 100306 T1098.004 SSH authorized_keys modified (ssh_keys)
+#   - 100402 T1548.003 Sudoers / privilege config (sudoers)
+#   - 100506 T1070.003 Shell history cleared/truncated (history_mod; builtins like `history -c` are not execve)
+#   - 100112 T1003.008 Read of /etc/shadow or /etc/gshadow (shadow_read)
+#   - 100601-100605 Discovery / port scan (execve)
+#   - 100701 T1105 Tool download (execve)
+#   - 100711 T1560 Archive collected data (execve)
+
+# Buffer tuning
+-b 8192
+-f 1
+
+# Identity and local account changes (T1136.001)
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/security/opasswd -p wa -k identity
+
+# Credential file reads (T1003.008)
+-w /etc/shadow -p r -k shadow_read
+-w /etc/gshadow -p r -k shadow_read
+
+# Privilege escalation / sudoers changes (T1548.003)
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+
+# Cron persistence (T1053.003)
+-w /etc/crontab -p wa -k cron_mod
+-w /etc/cron.d/ -p wa -k cron_mod
+-w /etc/cron.daily/ -p wa -k cron_mod
+-w /etc/cron.hourly/ -p wa -k cron_mod
+-w /etc/cron.monthly/ -p wa -k cron_mod
+-w /etc/cron.weekly/ -p wa -k cron_mod
+-w /var/spool/cron/crontabs/ -p wa -k cron_mod
+
+# SSH authorized_keys and sshd config (T1098.004)
+# Note: auditd -w does not support globbing (*); watch /root/.ssh and check user home dirs via FIM in Wazuh too.
+-w /root/.ssh/ -p wa -k ssh_keys
+-w /etc/ssh/sshd_config -p wa -k ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k ssh_config
+
+# History file tampering (T1070.003)
+-w /root/.bash_history -p wa -k history_mod
+
+# Interactive and privileged command execution (T1059.004, T1082, T1087, T1057, T1083, T1046, T1105, T1560)
+# Excludes unset auid (4294967295) to avoid flooding the baseline with background system services.
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=4294967295 -k execve_cmd
+-a always,exit -F arch=b32 -S execve -F auid>=1000 -F auid!=4294967295 -k execve_cmd
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=4294967295 -k execve_root
+-a always,exit -F arch=b32 -S execve -F euid=0 -F auid>=1000 -F auid!=4294967295 -k execve_root
+
+# Keep rules mutable in lab until Configuration B is frozen; uncomment "-e 2" only after verifying rules.
+# -e 2
