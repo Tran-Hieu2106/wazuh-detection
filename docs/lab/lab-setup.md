@@ -107,4 +107,5 @@ Last updated: 2026-12-22
 - `lin-ep01` (`001`, group `linux`): `auditd` installed with `agent-config/linux/audit.rules`; `journald` collects auth/sudo/SSH/syslog (no duplicate `auth.log`/`syslog` in `agent.conf`); `agent-config/linux/agent.conf` verified active (`Analyzing file: '/var/log/audit/audit.log'`, `SCA disabled`)
 - Configuration B snapshots (powered off): `lin-ep01` `03-config-b-auditd`, `wazuh01` `04-config-b-frozen` (`win-ep01` `02-agent-enrolled`)
 - Both agents `001 lin-ep01` and `002 win-ep01` verified `Active` after reboot
-- Clean baseline (24h, default rules only, `logall=no`, `logall_json=no`, SCA off, vulnerability detection off): started **`2026-12-22T06:51:49Z`** (target end **`2026-12-23T06:51:49Z`**); `/` on `wazuh01` 24G used / 32G free (43%)
+- Clean baseline (24h, default rules only, `logall=no`, `logall_json=no`, SCA off, vulnerability detection off): started **`2026-12-22T06:51:49Z`**, ended **`2026-12-23T06:51:49Z`** (`2,826` alerts total, `943` at level >= 5: `win-ep01` 2,420, `wazuh01` 377, `lin-ep01` 29; see `eval/results/baseline-window.md`)
+- Note: 10 SCA alerts observed during baseline (e.g. rule `19010` CIS Ubuntu 24.04), likely from manager `000 wazuh01` itself (only `windows`/`linux` agent groups disabled SCA)
