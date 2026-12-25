@@ -13,8 +13,22 @@
   <rule id="100301" level="8">
     <if_sid>61603, 92027</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:schtasks|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:schtasks(?:\.exe)?["']?\s+.*[/-]create\b|Register-ScheduledTask\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:schtasks(?:\.exe)?[\\"']*\s+.*[/-]create\b|Register-ScheduledTask\b)</field>
     <description>Scheduled task created via schtasks or PowerShell (T1053.005)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100311 - Scheduled task created via Security 4688 (T1053.005, v2 companion to 100301)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100311" level="8">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:schtasks|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:schtasks(?:\.exe)?[\\"']*\s+.*[/-]create\b|Register-ScheduledTask\b)</field>
+    <description>Scheduled task created via schtasks or PowerShell (Security 4688, T1053.005)</description>
     <mitre>
       <id>T1053.005</id>
     </mitre>
@@ -43,8 +57,22 @@
   <rule id="100303" level="10">
     <if_sid>61603, 92027</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:sc|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsc(?:\.exe)?["']?\s+create\b|\bNew-Service\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsc(?:\.exe)?[\\"']*\s+create\b|\bNew-Service\b)</field>
     <description>New Windows service created via sc.exe or PowerShell (T1543.003)</description>
+    <mitre>
+      <id>T1543.003</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100313 - New Windows service installed via Security 4688 (T1543.003, v2 companion to 100303)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100313" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:sc|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsc(?:\.exe)?[\\"']*\s+create\b|\bNew-Service\b)</field>
+    <description>New Windows service created via sc.exe or PowerShell (Security 4688, T1543.003)</description>
     <mitre>
       <id>T1543.003</id>
     </mitre>

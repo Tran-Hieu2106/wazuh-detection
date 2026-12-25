@@ -1,0 +1,245 @@
+{
+  "name": "Wazuh Config C v2 Coverage (Live Lab)",
+  "versions": {
+    "attack": "15",
+    "navigator": "4.9.5",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Config B (6.9%) -> Config C v1 (58.6%) -> Config C v2 (live verified)",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 0.0,
+      "color": "#c62828",
+      "comment": "Config C v2: 0/3 (0%), split=dev, rules=none",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1003.008",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100112",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100605",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1047",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100214",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100305",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100301,100311",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1057",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100603",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 6/6 (100%), split=dev/holdout, rules=100201,100202",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.003",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100203",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100206",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.001",
+      "score": 0.0,
+      "color": "#c62828",
+      "comment": "Config C v2: 0/1 (0%), split=dev, rules=none",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.003",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100506",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1082",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100601",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1083",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100624",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1087",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100602",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100306",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100701,100703",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=5503,5710",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 0.0,
+      "color": "#c62828",
+      "comment": "Config C v2: 0/3 (0%), split=dev, rules=none",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218.005",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100504",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218.010",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100505",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218.011",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=100503",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 1/1 (100%), split=dev, rules=100721,100723",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100303,100313",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 0.0,
+      "color": "#c62828",
+      "comment": "Config C v2: 0/3 (0%), split=dev, rules=none",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.002",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=dev, rules=92305,92306",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 3/3 (100%), split=holdout, rules=100402",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1560",
+      "score": 0.0,
+      "color": "#c62828",
+      "comment": "Config C v2: 0/3 (0%), split=dev, rules=none",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.001",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2: 1/1 (100%), split=dev, rules=100512",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021.004",
+      "score": 100.0,
+      "color": "#2e7d32",
+      "comment": "Config C v2 (live SSH login): rule 100613 fired 3/3",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "legendItems": [
+    {
+      "label": "Detected (100%)",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Partial",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Missed / Blocked (0%)",
+      "color": "#c62828"
+    }
+  ]
+}

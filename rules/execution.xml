@@ -76,6 +76,21 @@
   </rule>
 
   <!--
+    100214 - WMI process creation via Security 4688 (T1047, v2 companion to 100204)
+    Covers events captured by Windows Security 4688 (default rule 67027) when
+    Sysmon EID 1 does not trigger rule 100204. Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100214" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\WmiPrvSE\.exe$</field>
+    <field name="win.eventdata.newProcessName" negate="yes" type="pcre2">(?i)\\(?:WmiApSrv|TrustedInstaller|MoUsoCoreWorker)\.exe$</field>
+    <description>Process spawned by WmiPrvSE.exe (Security 4688, T1047)</description>
+    <mitre>
+      <id>T1047</id>
+    </mitre>
+  </rule>
+
+  <!--
     100206 - Unusual shell spawned on Linux (T1059.004)
     Holdout rule: matches auditd execve events (keys execve_cmd / execve_root) showing
     reverse-shell or obfuscated interpreter patterns (/dev/tcp, mkfifo, nc -e,

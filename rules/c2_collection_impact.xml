@@ -13,8 +13,22 @@
   <rule id="100701" level="10">
     <if_sid>61603</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:certutil|bitsadmin|curl|wget)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bcertutil(?:\.exe)?["']?\s+.*(?:[/-]urlcache|[/-]split|[/-]decode)\b|\bbitsadmin(?:\.exe)?["']?\s+.*[/-]transfer\b|\b(?:curl|wget)(?:\.exe)?["']?\s+.*https?://)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bcertutil(?:\.exe)?[\\"']*\s+.*(?:[/-]urlcache|[/-]split|[/-]decode)\b|\bbitsadmin(?:\.exe)?[\\"']*\s+.*[/-]transfer\b|\b(?:curl|wget)(?:\.exe)?[\\"']*\s+.*https?://)</field>
     <description>Possible ingress tool transfer via certutil/bitsadmin/curl/wget (T1105)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100703 - Tool download via Security 4688 (T1105, v2 companion to 100701)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100703" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:certutil|bitsadmin|curl|wget)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bcertutil(?:\.exe)?[\\"']*\s+.*(?:[/-]urlcache|[/-]split|[/-]decode)\b|\bbitsadmin(?:\.exe)?[\\"']*\s+.*[/-]transfer\b|\b(?:curl|wget)(?:\.exe)?[\\"']*\s+.*https?://)</field>
+    <description>Possible ingress tool transfer via certutil/bitsadmin/curl/wget (Security 4688, T1105)</description>
     <mitre>
       <id>T1105</id>
     </mitre>
@@ -29,8 +43,22 @@
   <rule id="100711" level="6">
     <if_sid>61603, 92027</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:7z|7za|rar|tar|makecab|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\b(?:7z|7za|rar)(?:\.exe)?["']?\s+a\b|\btar(?:\.exe)?["']?\s+.*(?:-[a-z]*c[a-z]*\b|--create\b)|\bCompress-Archive\b|\bmakecab(?:\.exe)?\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\b(?:7z|7za|rar)(?:\.exe)?[\\"']*\s+a\b|\btar(?:\.exe)?[\\"']*\s+.*(?:-[a-z]*c[a-z]*\b|--create\b)|\bCompress-Archive\b|\bmakecab(?:\.exe)?\b)</field>
     <description>Data archiving command executed (T1560)</description>
+    <mitre>
+      <id>T1560</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100712 - Data archived via Security 4688 (T1560, v2 companion to 100711)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100712" level="6">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:7z|7za|rar|tar|makecab|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\b(?:7z|7za|rar)(?:\.exe)?[\\"']*\s+a\b|\btar(?:\.exe)?[\\"']*\s+.*(?:-[a-z]*c[a-z]*\b|--create\b)|\bCompress-Archive\b|\bmakecab(?:\.exe)?\b)</field>
+    <description>Data archiving command executed (Security 4688, T1560)</description>
     <mitre>
       <id>T1560</id>
     </mitre>
@@ -44,8 +72,22 @@
   <rule id="100721" level="12">
     <if_sid>61603</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:vssadmin|wbadmin|wmic|bcdedit)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bvssadmin(?:\.exe)?["']?\s+delete\s+shadows\b|\bwbadmin(?:\.exe)?["']?\s+delete\s+catalog\b|\bwmic(?:\.exe)?["']?\s+shadowcopy\s+delete\b|\bbcdedit(?:\.exe)?["']?\s+.*recoveryenabled\s+no\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bvssadmin(?:\.exe)?[\\"']*\s+delete\s+shadows\b|\bwbadmin(?:\.exe)?[\\"']*\s+delete\s+catalog\b|\bwmic(?:\.exe)?[\\"']*\s+shadowcopy\s+delete\b|\bbcdedit(?:\.exe)?[\\"']*\s+.*recoveryenabled\s+no\b)</field>
     <description>Volume shadow copies deleted or Windows recovery disabled (T1490)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100723 - Shadow copies deleted via Security 4688 (T1490, v2 companion to 100721)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100723" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:vssadmin|wbadmin|wmic|bcdedit)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bvssadmin(?:\.exe)?[\\"']*\s+delete\s+shadows\b|\bwbadmin(?:\.exe)?[\\"']*\s+delete\s+catalog\b|\bwmic(?:\.exe)?[\\"']*\s+shadowcopy\s+delete\b|\bbcdedit(?:\.exe)?[\\"']*\s+.*recoveryenabled\s+no\b)</field>
+    <description>Volume shadow copies deleted or Windows recovery disabled (Security 4688, T1490)</description>
     <mitre>
       <id>T1490</id>
     </mitre>

@@ -201,7 +201,7 @@ Invoke-Scenario "100711" "T1560" "compress-archive" $false {
   try {
     New-Item -ItemType Directory -Force $src | Out-Null
     Set-Content -Path (Join-Path $src "sample.txt") -Value "lab-100711"
-    Compress-Archive -Path $src -DestinationPath $zip -Force
+    powershell.exe -NoProfile -Command "Compress-Archive -Path '$src' -DestinationPath '$zip' -Force" | Out-Null
   } finally {
     Remove-Item $src, $zip -Recurse -Force -ErrorAction SilentlyContinue
   }

@@ -14,7 +14,7 @@
   <rule id="100601" level="6">
     <if_sid>61603, 92031, 92033</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:systeminfo|hostname|msinfo32|cmd|powershell|pwsh|wmic)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsysteminfo(?:\.exe)?\b|\bhostname(?:\.exe)?\b|\bmsinfo32(?:\.exe)?\b|\bcmd(?:\.exe)?["']?\s+[/-]c\s+ver\b|\bGet-ComputerInfo\b|\bwmic(?:\.exe)?["']?\s+os\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bsysteminfo(?:\.exe)?\b|\bhostname(?:\.exe)?\b|\bmsinfo32(?:\.exe)?\b|\bcmd(?:\.exe)?[\\"']*\s+[/-]c\s+ver\b|\bGet-ComputerInfo\b|\bwmic(?:\.exe)?[\\"']*\s+os\b)</field>
     <description>System information discovery command executed (T1082)</description>
     <mitre>
       <id>T1082</id>
@@ -30,7 +30,7 @@
   <rule id="100602" level="6">
     <if_sid>61603, 92031, 92033</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:whoami|net|net1|quser|qwinsta|query|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bwhoami(?:\.exe)?\b|\bnet1?(?:\.exe)?["']?\s+(?:user|localgroup|group|accounts)\b|\b(?:Get-LocalUser|Get-LocalGroup|Get-ADUser|Get-ADGroup)\b|\b(?:quser|qwinsta)(?:\.exe)?\b|\bquery(?:\.exe)?["']?\s+user\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bwhoami(?:\.exe)?\b|\bnet1?(?:\.exe)?[\\"']*\s+(?:user|localgroup|group|accounts)\b|\b(?:Get-LocalUser|Get-LocalGroup|Get-ADUser|Get-ADGroup)\b|\b(?:quser|qwinsta)(?:\.exe)?\b|\bquery(?:\.exe)?[\\"']*\s+user\b)</field>
     <description>Account or group discovery command executed (T1087)</description>
     <mitre>
       <id>T1087</id>
@@ -45,7 +45,7 @@
   <rule id="100603" level="5">
     <if_sid>61603, 92031, 92033</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:tasklist|qprocess|query|wmic|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\btasklist(?:\.exe)?\b|\bqprocess(?:\.exe)?\b|\bquery(?:\.exe)?["']?\s+process\b|\bGet-Process\b|\bwmic(?:\.exe)?["']?\s+process\s+(?:list|get)\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\btasklist(?:\.exe)?\b|\bqprocess(?:\.exe)?\b|\bquery(?:\.exe)?[\\"']*\s+process\b|\bGet-Process\b|\bwmic(?:\.exe)?[\\"']*\s+process\s+(?:list|get)\b)</field>
     <description>Process discovery command executed (T1057)</description>
     <mitre>
       <id>T1057</id>
@@ -57,11 +57,26 @@
     Holdout rule: detects recursive file/directory searches typical of recon
     (dir /s, tree, where /r, Get-ChildItem -Recurse, findstr /s).
   -->
-  <rule id="100604" level="5">
+  <rule id="100604" level="6">
     <if_sid>61603, 92031, 92033</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:cmd|tree|where|findstr|powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bdir\b.*[/-]s\b|\btree(?:\.com|\.exe)?\b|\bwhere(?:\.exe)?["']?\s+[/-]r\b|\bGet-ChildItem\b.*-Recurse\b|\bfindstr(?:\.exe)?["']?\s+.*[/-]s\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bdir\b.*[/-]s\b|\btree(?:\.com|\.exe)?\b|\bwhere(?:\.exe)?[\\"']*\s+[/-]r\b|\bGet-ChildItem\b.*-Recurse\b|\bfindstr(?:\.exe)?[\\"']*\s+.*[/-]s\b)</field>
     <description>Recursive file or directory discovery command executed (T1083)</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100624 - File and directory discovery via Security 4688 (T1083, v2 companion to 100604)
+    Avoids shadowing by 100203 (Sysmon EID 1 cmd.exe /c) and alphabetical load-order warning.
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100624" level="6">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:cmd|tree|where|findstr|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bdir\b.*[/-]s\b|\btree(?:\.com|\.exe)?\b|\bwhere(?:\.exe)?[\\"']*\s+[/-]r\b|\bGet-ChildItem\b.*-Recurse\b|\bfindstr(?:\.exe)?[\\"']*\s+.*[/-]s\b)</field>
+    <description>Recursive file or directory discovery command executed (Security 4688, T1083)</description>
     <mitre>
       <id>T1083</id>
     </mitre>

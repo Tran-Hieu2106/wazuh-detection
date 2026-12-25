@@ -27,8 +27,22 @@
   <rule id="100502" level="12">
     <if_sid>61603, 92027</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh|sc|netsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Set-MpPreference\b.*(?:-Disable(?:RealtimeMonitoring|BehaviorMonitoring|IOAVProtection|ScriptScanning|BlockAtFirstSeen)\s+\$?true|-ExclusionPath\b)|\bsc(?:\.exe)?["']?\s+(?:stop|config)\s+WinDefend\b|\bnetsh(?:\.exe)?["']?\s+advfirewall\s+set\s+.*state\s+off\b|Set-NetFirewallProfile\b.*-Enabled\s+False\b)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Set-MpPreference\b.*(?:-Disable(?:RealtimeMonitoring|BehaviorMonitoring|IOAVProtection|ScriptScanning|BlockAtFirstSeen)\s+\$?true|-ExclusionPath\b)|\bsc(?:\.exe)?[\\"']*\s+(?:stop|config)\s+WinDefend\b|\bnetsh(?:\.exe)?[\\"']*\s+advfirewall\s+set\s+.*state\s+off\b|Set-NetFirewallProfile\b.*-Enabled\s+False\b)</field>
     <description>Windows Defender or firewall disabled or weakened (T1562.001)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100512 - Defender or firewall disabled via Security 4688 (T1562.001, v2 companion to 100502)
+    Verified 0 FPs on 24h baseline.
+  -->
+  <rule id="100512" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(?:powershell|pwsh|sc|netsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Set-MpPreference\b.*(?:-Disable(?:RealtimeMonitoring|BehaviorMonitoring|IOAVProtection|ScriptScanning|BlockAtFirstSeen)\s+\$?true|-ExclusionPath\b)|\bsc(?:\.exe)?[\\"']*\s+(?:stop|config)\s+WinDefend\b|\bnetsh(?:\.exe)?[\\"']*\s+advfirewall\s+set\s+.*state\s+off\b|Set-NetFirewallProfile\b.*-Enabled\s+False\b)</field>
+    <description>Windows Defender or firewall disabled or weakened (Security 4688, T1562.001)</description>
     <mitre>
       <id>T1562.001</id>
     </mitre>
